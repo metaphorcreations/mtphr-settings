@@ -2,6 +2,9 @@
 
 = UNRELEASED =
 
+= 1.1.8.5 [2026-12-20] =
+* Added the `{id}/browser_values` filter so a plugin can leave tokens and API keys out of the values sent to the settings page and returned by the settings route
+
 = 2026-11-23 =
 * Security: the settings REST route only saves options that a registered section uses
 * Security: encrypted values now use a random IV and an HMAC; values saved in the old format are still read

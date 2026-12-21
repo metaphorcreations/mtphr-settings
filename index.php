@@ -8,7 +8,7 @@ final class Settings {
 
   private static $instance;
 
-  private $version = '1.1.8.4';
+  private $version = '1.1.8.5';
   private $id = '';
   private $textdomain = 'mtphr-settings';
   private $settings_dir = '';
@@ -1015,6 +1015,11 @@ final class Settings {
     $settings = self::$instance->get_settings( $sections );
     $options = self::$instance->get_option_keys( $sections );
     $values = self::$instance->get_values( $options );
+    if ( is_array( $values ) ) {
+      foreach ( $values as $option => $option_values ) {
+        $values[$option] = self::$instance->browser_values( $option, $option_values );
+      }
+    }
 
     // Get header metadata (icon, description, version) from admin page
     // Only escape URL if it's actually a URL (starts with http:// or https://)
@@ -1087,6 +1092,22 @@ final class Settings {
   }
 
   /**
+   * Values of one option as sent to the browser: the settings page and the
+   * settings route's response. Filter `{get_id()}/browser_values` to leave
+   * out keys the page doesn't need to show, such as tokens and API keys. A
+   * key left out is never saved back, since the page only sends the keys of
+   * fields that changed.
+   *
+   * @param string $option Option name.
+   * @param array  $values The option's values (decrypted, with defaults).
+   * @return array
+   */
+  private function browser_values( $option, $values ) {
+    $filtered = apply_filters( self::$instance->get_id() . '/browser_values', $values, $option );
+    return is_array( $filtered ) ? $filtered : $values;
+  }
+
+  /**
    * Register rest routes
    */
   public function register_routes() {
@@ -1116,6 +1137,13 @@ final class Settings {
         }
 
         //self::$instance->update_values( $values );
+        if ( is_array( $values ) ) {
+          foreach ( $values as $option => $option_values ) {
+            if ( is_array( $option_values ) ) {
+              $values[$option] = self::$instance->browser_values( $option, $option_values );
+            }
+          }
+        }
         return rest_ensure_response( $values , 200);
       },
     ) );

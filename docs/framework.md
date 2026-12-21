@@ -19,6 +19,10 @@ Custom fields can enqueue into the registry script using:
 
 - `{get_id()}/enqueue_fields` — passes the script handle for the component registry build.
 
+Values sent to the browser (the settings page's localized values and the `settings` route's response) pass through a filter, so secrets the page doesn't need to show can be left out:
+
+- `{get_id()}/browser_values` — `( array $values, string $option )`, return the values to send. A key left out is never written back: the page only sends the keys of fields that changed. Don't remove keys of registered fields.
+
 ## Registration order
 
 1. Load the library (so hooks can be added).
